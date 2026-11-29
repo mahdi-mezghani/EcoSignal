@@ -1,4 +1,9 @@
 package ecosignal.domain;
 
-public class UserRole {
+import java.io.Serializable;
+
+public enum UserRole implements Serializable {
+    OBSERVER,
+    ENVIRONMENTAL_ANALYST,
+    PLATFORM_ADMIN;
 }

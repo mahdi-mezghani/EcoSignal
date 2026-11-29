@@ -1,4 +1,8 @@
 package ecosignal.domain;
 
-public class OrganizationRole {
+public enum OrganizationRole {
+    ADMIN,
+    COORDINATOR,
+    FIELD_AGENT,
+    ANALYST
 }
