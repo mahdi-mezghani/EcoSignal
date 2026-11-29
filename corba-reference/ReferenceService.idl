@@ -1,0 +1,12 @@
+
+module ecosignal {
+    module corba {
+
+        typedef sequence<string> StringList;
+
+        interface ReferenceService {
+            StringList getObservationCategories();
+        };
+
+    };
+};

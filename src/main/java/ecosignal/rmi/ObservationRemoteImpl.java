@@ -3,6 +3,7 @@ package ecosignal.rmi;
 import ecosignal.domain.Observation;
 import ecosignal.service.ObservationService;
 
+import javax.jms.JMSException;
 import java.rmi.RemoteException;
 import java.rmi.server.UnicastRemoteObject;
 import java.sql.SQLException;
@@ -27,6 +28,8 @@ public class ObservationRemoteImpl
             return observationService.submitObservation(observation);
         } catch (SQLException | IllegalArgumentException e) {
             throw new RemoteException("Could not submit observation.", e);
+        } catch (JMSException e) {
+            throw new RuntimeException(e);
         }
     }
 

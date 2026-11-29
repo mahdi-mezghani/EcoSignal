@@ -1,13 +1,18 @@
 package ecosignal.service;
 
 import ecosignal.domain.Observation;
+import ecosignal.messaging.ObservationEventPublisher;
 import ecosignal.persistence.ObservationRepository;
 import ecosignal.persistence.UserRepository;
 
+import javax.jms.JMSException;
 import java.sql.SQLException;
 import java.util.List;
 
 public class ObservationService {
+
+    private final ObservationEventPublisher eventPublisher =
+            new ObservationEventPublisher();
 
     private final ObservationRepository observationRepository;
     private final UserRepository userRepository;
@@ -18,7 +23,7 @@ public class ObservationService {
     }
 
     public Observation submitObservation(Observation observation)
-            throws SQLException {
+            throws SQLException, JMSException {
 
         if (observation == null) {
             throw new IllegalArgumentException("Observation cannot be null.");
@@ -28,7 +33,12 @@ public class ObservationService {
             throw new IllegalArgumentException("Reporting user does not exist.");
         }
 
-        return observationRepository.save(observation);
+        Observation saved = observationRepository.save(observation);
+
+        eventPublisher.publish(saved.getId());
+
+        return saved;
+
     }
 
     public List<Observation> getObservationsByUser(Long userId)

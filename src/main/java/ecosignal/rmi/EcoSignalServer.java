@@ -1,36 +1,33 @@
+
 package ecosignal.rmi;
 
+import javax.naming.Context;
 import java.rmi.registry.LocateRegistry;
-import java.rmi.registry.Registry;
 
 public class EcoSignalServer {
 
-    public static void main(String[] args) {
+    public static void main(String[] args) throws Exception {
 
-        try {
-            Registry registry = LocateRegistry.createRegistry(1099);
+        // Start the RMI registry
+        LocateRegistry.createRegistry(1099);
 
-            registry.rebind(
-                    "ObservationService", new ObservationRemoteImpl()
-            );
+        // Connect to it through JNDI
+        Context context = JndiUtil.createContext("localhost", 1099);
 
-            registry.rebind(
-                    "IncidentService", new IncidentRemoteImpl()
-            );
+        // Register remote services
+        context.rebind("ObservationService",
+                new ObservationRemoteImpl());
 
-            registry.rebind(
-                    "InterventionService", new InterventionRemoteImpl()
-            );
+        context.rebind("IncidentService",
+                new IncidentRemoteImpl());
 
-            registry.rebind(
-                    "EvidenceService", new EvidenceRemoteImpl()
-            );
+        context.rebind("InterventionService",
+                new InterventionRemoteImpl());
 
-            System.out.println("EcoSignal RMI Server started.");
-            System.out.println("All remote services registered.");
+        context.rebind("EvidenceService",
+                new EvidenceRemoteImpl());
 
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
+        System.out.println("EcoSignal server started.");
+        System.out.println("Services registered through JNDI.");
     }
 }
