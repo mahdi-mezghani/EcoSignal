@@ -29,5 +29,7 @@ public class EcoSignalServer {
 
         System.out.println("EcoSignal server started.");
         System.out.println("Services registered through JNDI.");
+        // Keep the server process alive.
+        new java.util.concurrent.CountDownLatch(1).await();
     }
 }
