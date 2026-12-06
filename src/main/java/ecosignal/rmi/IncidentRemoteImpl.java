@@ -7,6 +7,7 @@ import ecosignal.service.IncidentService;
 import java.rmi.RemoteException;
 import java.rmi.server.UnicastRemoteObject;
 import java.sql.SQLException;
+import java.util.List;
 
 public class IncidentRemoteImpl extends UnicastRemoteObject
         implements IncidentRemote {
@@ -46,6 +47,19 @@ public class IncidentRemoteImpl extends UnicastRemoteObject
         } catch (SQLException | IllegalArgumentException
                  | IllegalStateException e) {
             throw new RemoteException("Could not update incident status.", e);
+        }
+    }
+
+    @Override
+    public List<Incident> getAllIncidentsWithObservations()
+            throws RemoteException {
+        try {
+            return service.getAllIncidentsWithObservations();
+        } catch (SQLException | IllegalArgumentException e) {
+            throw new RemoteException(
+                    "Could not retrieve incidents with observations.",
+                    e
+            );
         }
     }
 }

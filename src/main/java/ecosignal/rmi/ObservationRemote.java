@@ -12,4 +12,7 @@ public interface ObservationRemote extends Remote {
 
     List<Observation> getObservationsByUser(Long userId)
             throws RemoteException;
+
+    List<Observation> getUnassociatedObservations()
+            throws RemoteException;
 }

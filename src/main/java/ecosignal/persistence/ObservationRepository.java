@@ -59,6 +59,28 @@ public class ObservationRepository {
         }
     }
 
+    public List<Observation> findUnassociated() throws SQLException {
+
+        String sql = """
+                SELECT * FROM observations
+                WHERE incident_id IS NULL
+                ORDER BY created_at DESC
+                """;
+
+        List<Observation> observations = new ArrayList<>();
+
+        try (Connection connection = DatabaseConnection.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql);
+             ResultSet rs = statement.executeQuery()) {
+
+            while (rs.next()) {
+                observations.add(mapObservation(rs));
+            }
+        }
+
+        return observations;
+    }
+
     public List<Observation> findByUserId(Long userId) throws SQLException {
 
         String sql = """
@@ -110,17 +132,24 @@ public class ObservationRepository {
     }
 
     private Observation mapObservation(ResultSet rs) throws SQLException {
+        return mapObservation(rs, "");
+    }
+
+    Observation mapObservation(ResultSet rs, String columnPrefix)
+            throws SQLException {
 
         Observation observation = new Observation(
-                rs.getLong("user_id"),
-                ObservationCategory.valueOf(rs.getString("category")),
-                rs.getDouble("latitude"),
-                rs.getDouble("longitude"),
-                rs.getString("description"),
-                rs.getTimestamp("created_at").toInstant()
+                rs.getLong(columnPrefix + "user_id"),
+                ObservationCategory.valueOf(
+                        rs.getString(columnPrefix + "category")
+                ),
+                rs.getDouble(columnPrefix + "latitude"),
+                rs.getDouble(columnPrefix + "longitude"),
+                rs.getString(columnPrefix + "description"),
+                rs.getTimestamp(columnPrefix + "created_at").toInstant()
         );
 
-        observation.setId(rs.getLong("id"));
+        observation.setId(rs.getLong(columnPrefix + "id"));
         return observation;
     }
 }

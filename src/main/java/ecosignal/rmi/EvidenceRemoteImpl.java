@@ -6,6 +6,7 @@ import ecosignal.service.EvidenceService;
 import java.rmi.RemoteException;
 import java.rmi.server.UnicastRemoteObject;
 import java.sql.SQLException;
+import java.util.List;
 
 public class EvidenceRemoteImpl extends UnicastRemoteObject
         implements EvidenceRemote {
@@ -15,6 +16,19 @@ public class EvidenceRemoteImpl extends UnicastRemoteObject
     public EvidenceRemoteImpl() throws RemoteException {
         super(1103);
         service = new EvidenceService();
+    }
+
+    @Override
+    public List<Evidence> getEvidenceByInterventionId(Long interventionId)
+            throws RemoteException {
+        try {
+            return service.getEvidenceByInterventionId(interventionId);
+        } catch (SQLException e) {
+            throw new RemoteException(
+                    "Could not retrieve evidence for intervention.",
+                    e
+            );
+        }
     }
 
     @Override

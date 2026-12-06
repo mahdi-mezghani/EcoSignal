@@ -7,6 +7,7 @@ import ecosignal.domain.ObservationCategory;
 
 import java.sql.*;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Optional;
 
@@ -85,6 +86,56 @@ public class IncidentRepository {
         return incidents;
     }
 
+    public List<Incident> findAllWithObservations() throws SQLException {
+
+        String sql = """
+                SELECT
+                    i.id AS incident_id,
+                    i.category AS incident_category,
+                    i.status AS incident_status,
+                    i.created_at AS incident_created_at,
+                    o.id AS observation_id,
+                    o.user_id AS observation_user_id,
+                    o.category AS observation_category,
+                    o.latitude AS observation_latitude,
+                    o.longitude AS observation_longitude,
+                    o.description AS observation_description,
+                    o.created_at AS observation_created_at
+                FROM incidents i
+                LEFT JOIN observations o ON o.incident_id = i.id
+                ORDER BY i.created_at DESC, o.created_at ASC
+                """;
+
+        LinkedHashMap<Long, Incident> incidents = new LinkedHashMap<>();
+
+        try (Connection connection = DatabaseConnection.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql);
+             ResultSet rs = statement.executeQuery()) {
+
+            while (rs.next()) {
+                long incidentId = rs.getLong("incident_id");
+                Incident incident = incidents.get(incidentId);
+
+                if (incident == null) {
+                    incident = mapJoinedIncident(rs);
+                    incidents.put(incidentId, incident);
+                }
+
+                rs.getLong("observation_id");
+                if (!rs.wasNull()) {
+                    incident.addObservation(
+                            observationRepository.mapObservation(
+                                    rs,
+                                    "observation_"
+                            )
+                    );
+                }
+            }
+        }
+
+        return new ArrayList<>(incidents.values());
+    }
+
     public boolean updateStatus(Long incidentId, IncidentStatus status)
             throws SQLException {
 
@@ -126,6 +177,18 @@ public class IncidentRepository {
                 ObservationCategory.valueOf(rs.getString("category")),
                 IncidentStatus.valueOf(rs.getString("status")),
                 rs.getTimestamp("created_at").toInstant()
+        );
+    }
+
+    private Incident mapJoinedIncident(ResultSet rs) throws SQLException {
+
+        return new Incident(
+                rs.getLong("incident_id"),
+                ObservationCategory.valueOf(
+                        rs.getString("incident_category")
+                ),
+                IncidentStatus.valueOf(rs.getString("incident_status")),
+                rs.getTimestamp("incident_created_at").toInstant()
         );
     }
 }

@@ -8,6 +8,7 @@ import ecosignal.persistence.OrganizationMembershipRepository;
 import ecosignal.persistence.OrganizationRepository;
 
 import java.sql.SQLException;
+import java.util.List;
 
 public class InterventionService {
 
@@ -40,6 +41,10 @@ public class InterventionService {
         }
 
         return interventionRepository.save(intervention);
+    }
+
+    public List<Intervention> getAllInterventions() throws SQLException {
+        return interventionRepository.findAll();
     }
 
     public void assignAgent(Long interventionId, Long agentId)

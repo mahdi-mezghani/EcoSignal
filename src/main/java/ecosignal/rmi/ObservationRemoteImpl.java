@@ -43,4 +43,18 @@ public class ObservationRemoteImpl
             throw new RemoteException("Could not retrieve observations.", e);
         }
     }
+
+    @Override
+    public List<Observation> getUnassociatedObservations()
+            throws RemoteException {
+
+        try {
+            return observationService.getUnassociatedObservations();
+        } catch (SQLException | IllegalArgumentException e) {
+            throw new RemoteException(
+                    "Could not retrieve unassociated observations.",
+                    e
+            );
+        }
+    }
 }

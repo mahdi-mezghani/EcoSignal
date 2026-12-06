@@ -1,11 +1,13 @@
 package ecosignal.rmi;
 
 import ecosignal.domain.Intervention;
+import ecosignal.domain.InterventionStatus;
 import ecosignal.service.InterventionService;
 
 import java.rmi.RemoteException;
 import java.rmi.server.UnicastRemoteObject;
 import java.sql.SQLException;
+import java.util.List;
 
 public class InterventionRemoteImpl extends UnicastRemoteObject
         implements InterventionRemote {
@@ -28,6 +30,15 @@ public class InterventionRemoteImpl extends UnicastRemoteObject
     }
 
     @Override
+    public List<Intervention> getAllInterventions() throws RemoteException {
+        try {
+            return service.getAllInterventions();
+        } catch (SQLException e) {
+            throw new RemoteException("Could not retrieve interventions.", e);
+        }
+    }
+
+    @Override
     public void assignAgent(Long interventionId, Long agentId)
             throws RemoteException {
         try {
@@ -35,6 +46,20 @@ public class InterventionRemoteImpl extends UnicastRemoteObject
         } catch (SQLException | IllegalArgumentException
                  | IllegalStateException e) {
             throw new RemoteException("Could not assign agent.", e);
+        }
+    }
+
+    @Override
+    public void updateStatus(Long interventionId, InterventionStatus status)
+            throws RemoteException {
+        try {
+            service.updateStatus(interventionId, status);
+        } catch (SQLException | IllegalArgumentException
+                 | IllegalStateException e) {
+            throw new RemoteException(
+                    "Could not update intervention status.",
+                    e
+            );
         }
     }
 }

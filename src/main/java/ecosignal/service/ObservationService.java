@@ -50,4 +50,9 @@ public class ObservationService {
 
         return observationRepository.findByUserId(userId);
     }
+
+    public List<Observation> getUnassociatedObservations()
+            throws SQLException {
+        return observationRepository.findUnassociated();
+    }
 }

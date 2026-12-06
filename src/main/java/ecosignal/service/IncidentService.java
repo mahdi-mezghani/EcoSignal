@@ -7,6 +7,7 @@ import ecosignal.persistence.IncidentRepository;
 import ecosignal.persistence.ObservationRepository;
 
 import java.sql.SQLException;
+import java.util.List;
 import java.util.Optional;
 
 public class IncidentService {
@@ -26,6 +27,11 @@ public class IncidentService {
         }
 
         return incidentRepository.save(incident);
+    }
+
+    public List<Incident> getAllIncidentsWithObservations()
+            throws SQLException {
+        return incidentRepository.findAllWithObservations();
     }
 
     public void associateObservation(Long incidentId, Long observationId)

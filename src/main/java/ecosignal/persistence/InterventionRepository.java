@@ -81,6 +81,23 @@ public class InterventionRepository {
         return findByColumn("organization_id", organizationId);
     }
 
+    public List<Intervention> findAll() throws SQLException {
+
+        String sql = "SELECT * FROM interventions ORDER BY created_at DESC";
+        List<Intervention> interventions = new ArrayList<>();
+
+        try (Connection connection = DatabaseConnection.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql);
+             ResultSet rs = statement.executeQuery()) {
+
+            while (rs.next()) {
+                interventions.add(mapIntervention(rs));
+            }
+        }
+
+        return interventions;
+    }
+
     private List<Intervention> findByColumn(String column, Long value)
             throws SQLException {
 
@@ -107,6 +124,14 @@ public class InterventionRepository {
 
     public boolean update(Intervention intervention) throws SQLException {
 
+        try (Connection connection = DatabaseConnection.getConnection()) {
+            return update(intervention, connection);
+        }
+    }
+
+    public boolean update(Intervention intervention, Connection connection)
+            throws SQLException {
+
         String sql = """
                 UPDATE interventions
                 SET assigned_agent_id = ?, description = ?, status = ?,
@@ -114,8 +139,7 @@ public class InterventionRepository {
                 WHERE id = ?
                 """;
 
-        try (Connection connection = DatabaseConnection.getConnection();
-             PreparedStatement statement = connection.prepareStatement(sql)) {
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
 
             if (intervention.getAssignedAgentId() == null) {
                 statement.setNull(1, Types.BIGINT);

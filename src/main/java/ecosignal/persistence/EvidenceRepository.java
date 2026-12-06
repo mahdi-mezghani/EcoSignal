@@ -88,6 +88,14 @@ public class EvidenceRepository {
 
     public boolean updateReview(Evidence evidence) throws SQLException {
 
+        try (Connection connection = DatabaseConnection.getConnection()) {
+            return updateReview(evidence, connection);
+        }
+    }
+
+    public boolean updateReview(Evidence evidence, Connection connection)
+            throws SQLException {
+
         String sql = """
                 UPDATE evidence
                 SET status = ?, reviewed_by_user_id = ?,
@@ -95,8 +103,7 @@ public class EvidenceRepository {
                 WHERE id = ?
                 """;
 
-        try (Connection connection = DatabaseConnection.getConnection();
-             PreparedStatement statement = connection.prepareStatement(sql)) {
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
 
             statement.setString(1, evidence.getStatus().name());
 
